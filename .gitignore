@@ -1,0 +1,9 @@
+# Ignore python compile files
+__pycache__/
+*.pyc
+.DS_Store
+
+# Ignore huge compiled binaries
+STT_Dictate/_internal/
+STT_Dictate/STT_Dictate.exe
+STT_Dictate/ffmpeg.exe

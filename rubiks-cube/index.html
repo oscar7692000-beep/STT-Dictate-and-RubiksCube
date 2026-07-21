@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>極光魔方 3D - 互動式 3x3 魔術方塊與 3D 循序漸進教學網站</title>
+  <meta name="description" content="全互動式 3D 魔術方塊遊戲與初學者入門教學網站。支援滑鼠/觸控旋轉、公式動畫演示、隨機打亂與計時器，助你輕鬆學會復原魔術方塊！">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome for Premium Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom CSS stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Three.js and OrbitControls via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+  <!-- Background Decorative Glowing Orbs -->
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  <div class="glow-orb orb-3"></div>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-icon">
+          <i class="fa-solid fa-cubes"></i>
+        </div>
+        <div class="brand-text">
+          <h1>極光魔方 <span>AuroraCube</span></h1>
+        </div>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="play" id="btn-tab-play">
+          <i class="fa-solid fa-gamepad"></i>
+          <span>3D 自由遊玩</span>
+        </button>
+        <button class="nav-btn" data-tab="learn" id="btn-tab-learn">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span>循序解法教學</span>
+        </button>
+        <button class="nav-btn" data-tab="algorithms" id="btn-tab-algorithms">
+          <i class="fa-solid fa-book-bookmark"></i>
+          <span>公式動作庫</span>
+        </button>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="keyboard-hints">
+          <h4><i class="fa-regular fa-keyboard"></i> 鍵盤快捷鍵</h4>
+          <ul>
+            <li><span>U</span> / <span>U'</span> : 頂層 (Shift 反向)</li>
+            <li><span>D</span> / <span>D'</span> : 底層 (Shift 反向)</li>
+            <li><span>R</span> / <span>R'</span> : 右層 (Shift 反向)</li>
+            <li><span>L</span> / <span>L'</span> : 左層 (Shift 反向)</li>
+            <li><span>F</span> / <span>F'</span> : 前層 (Shift 反向)</li>
+            <li><span>B</span> / <span>B'</span> : 後層 (Shift 反向)</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- HEADER -->
+      <header class="top-header">
+        <div class="header-title">
+          <h2 id="current-section-title">3D 自由遊玩</h2>
+          <p id="current-section-subtitle">點擊或拖曳魔方，或者使用鍵盤轉動它！</p>
+        </div>
+        
+        <div class="user-stats-bar">
+          <div class="stat-badge">
+            <i class="fa-regular fa-clock"></i>
+            <span class="stat-label">時間:</span>
+            <span class="stat-value" id="game-timer">00:00.0</span>
+          </div>
+          <div class="stat-badge">
+            <i class="fa-solid fa-arrow-rotate-right"></i>
+            <span class="stat-label">步數:</span>
+            <span class="stat-value" id="game-moves">0</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- TAB CONTENTS -->
+      <div class="tab-viewport">
+        
+        <!-- PLAY TAB -->
+        <section class="tab-pane active" id="tab-play">
+          <div class="game-layout">
+            <!-- 3D Canvas Container -->
+            <div class="canvas-container-wrapper">
+              <div id="canvas-container-play" class="webgl-canvas-container"></div>
+              
+              <!-- Floating controls directly on Canvas -->
+              <div class="canvas-overlay-controls">
+                <button class="overlay-btn" id="btn-zoom-in" title="放大"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                <button class="overlay-btn" id="btn-zoom-out" title="縮小"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                <button class="overlay-btn" id="btn-reset-view" title="重設視角"><i class="fa-solid fa-camera"></i></button>
+              </div>
+
+              <!-- Solved Splash screen -->
+              <div class="victory-overlay" id="victory-screen">
+                <div class="victory-content">
+                  <div class="victory-icon"><i class="fa-solid fa-trophy"></i></div>
+                  <h3>恭喜復原成功！</h3>
+                  <p>您總共花費了 <span id="victory-time">00:00</span> 並走了 <span id="victory-moves">0</span> 步。</p>
+                  <button class="primary-btn" id="btn-victory-scramble">再玩一次</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Side control panel -->
+            <div class="control-panel glass-panel">
+              <div class="panel-section">
+                <h3>遊戲控制</h3>
+                <div class="btn-grid">
+                  <button class="action-btn primary-glow" id="btn-scramble">
+                    <i class="fa-solid fa-shuffle"></i> 隨機打亂
+                  </button>
+                  <button class="action-btn secondary-btn" id="btn-reset">
+                    <i class="fa-solid fa-rotate-left"></i> 重設魔方
+                  </button>
+                </div>
+              </div>
+
+              <div class="panel-section">
+                <h3>轉動控制 (點擊旋轉)</h3>
+                <div class="face-turns-grid">
+                  <button class="turn-btn" data-move="U">U (頂層)</button>
+                  <button class="turn-btn" data-move="U'">U'</button>
+                  <button class="turn-btn" data-move="D">D (底層)</button>
+                  <button class="turn-btn" data-move="D'">D'</button>
+                  <button class="turn-btn" data-move="R">R (右層)</button>
+                  <button class="turn-btn" data-move="R'">R'</button>
+                  <button class="turn-btn" data-move="L">L (左層)</button>
+                  <button class="turn-btn" data-move="L'">L'</button>
+                  <button class="turn-btn" data-move="F">F (前層)</button>
+                  <button class="turn-btn" data-move="F'">F'</button>
+                  <button class="turn-btn" data-move="B">B (後層)</button>
+                  <button class="turn-btn" data-move="B'">B'</button>
+                </div>
+              </div>
+
+              <div class="panel-section help-guide">
+                <h3><i class="fa-solid fa-circle-info"></i> 操作小提示</h3>
+                <p>1. 在魔方外的空白處<b>拖曳滑鼠</b>可旋轉視角。</p>
+                <p>2. 在魔方方塊上<b>按住並滑動</b>可直接轉動該層。</p>
+                <p>3. 支援鍵盤轉動快捷鍵，大寫順時針，加 <code>Shift</code> 鍵為逆時針。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- LEARN TAB -->
+        <section class="tab-pane" id="tab-learn">
+          <div class="learn-layout">
+            
+            <!-- Left Side: Interactive Tutorial Steps -->
+            <div class="tutorial-steps-panel glass-panel">
+              <div class="tutorial-navigator">
+                <button class="step-nav-btn" id="btn-prev-step"><i class="fa-solid fa-chevron-left"></i> 上一步</button>
+                <span class="step-indicator" id="step-number-indicator">步驟 1 / 7</span>
+                <button class="step-nav-btn" id="btn-next-step">下一步 <i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+
+              <div class="tutorial-stepper">
+                <div class="step-dots" id="step-dots-container">
+                  <!-- Generated dynamically -->
+                </div>
+              </div>
+
+              <div class="step-details">
+                <h3 class="step-title" id="step-title">1. 白色十字 (White Cross)</h3>
+                <div class="step-badge" id="step-difficulty">入門難度</div>
+                
+                <div class="step-content-scroll">
+                  <div class="step-objective">
+                    <h4>目標：</h4>
+                    <p id="step-objective-text">在底部（白色面）建立十字，且十字的四個邊塊與側面中心塊顏色一致。</p>
+                  </div>
+
+                  <div class="step-instructions" id="step-instructions">
+                    <!-- Dynamic details -->
+                  </div>
+
+                  <div class="step-algorithms-section" id="step-algorithms-container">
+                    <h4>本步驟核心公式：</h4>
+                    <div id="step-alg-list">
+                      <!-- Dynamic algorithms -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side: Interactive 3D Demo Viewport -->
+            <div class="tutorial-visual-panel glass-panel">
+              <div class="tutorial-canvas-header">
+                <h3><i class="fa-solid fa-video"></i> 3D 動作示範</h3>
+                <div class="tutorial-controls">
+                  <button class="icon-btn" id="btn-tut-play" title="播放公式"><i class="fa-solid fa-play"></i> 播放公式</button>
+                  <button class="icon-btn" id="btn-tut-pause" style="display:none;" title="暫停"><i class="fa-solid fa-pause"></i> 暫停</button>
+                  <button class="icon-btn" id="btn-tut-reset" title="重置示範"><i class="fa-solid fa-rotate-left"></i> 重置</button>
+                </div>
+              </div>
+
+              <div class="tutorial-canvas-wrapper">
+                <div id="canvas-container-learn" class="webgl-canvas-container"></div>
+                
+                <div class="algorithm-progress-overlay">
+                  <div class="alg-sequence-display" id="alg-sequence-display">
+                    <!-- Algorithm letters will light up here -->
+                  </div>
+                </div>
+              </div>
+
+              <div class="tutorial-description-footer">
+                <p id="tutorial-status-text">點擊「播放公式」即可觀看 3D 動畫演示該解法。</p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ALGORITHMS TAB -->
+        <section class="tab-pane" id="tab-algorithms">
+          <div class="algorithms-layout glass-panel">
+            <div class="alg-header">
+              <h3>魔術方塊常用公式庫</h3>
+              <p>點擊任何一個公式，即可在右側的預覽魔方上自動演練，點擊「套用到遊玩區」可在主遊戲中使用該公式。</p>
+            </div>
+
+            <div class="alg-body">
+              <!-- Left side: Category & Algorithm List -->
+              <div class="alg-list-container">
+                <div class="alg-category">
+                  <h4>基礎必學手法 (Basic Triggers)</h4>
+                  <div class="alg-grid">
+                    <button class="alg-card-btn" data-alg="R U R' U'" data-name="性感右手法 (Sexy Move)">
+                      <h5>性感右手法 (Sexy Move)</h5>
+                      <code>R U R' U'</code>
+                    </button>
+                    <button class="alg-card-btn" data-alg="L' U' L U" data-name="性感左手法 (Left Sexy Move)">
+                      <h5>性感左手法 (Left Sexy Move)</h5>
+                      <code>L' U' L U</code>
+                    </button>
+                    <button class="alg-card-btn" data-alg="R' F R F'" data-name="下下上上 (Sledgehammer)">
+                      <h5>下下上上 (Sledgehammer)</h5>
+                      <code>R' F R F'</code>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="alg-category">
+                  <h4>頂面翻色 (OLL - Orientation of Last Layer)</h4>
+                  <div class="alg-grid">
+                    <button class="alg-card-btn" data-alg="R U R' U R U2 R'" data-name="小魚一 (Sune)">
+                      <h5>小魚一 (Sune)</h5>
+                      <code>R U R' U R U2 R'</code>
+                    </button>
+                    <button class="alg-card-btn" data-alg="R U2 R' U' R U' R'" data-name="小魚二 (Anti-Sune)">
+                      <h5>小魚二 (Anti-Sune)</h5>
+                      <code>R U2 R' U' R U' R'</code>
+                    </button>
+                    <button class="alg-card-btn" data-alg="F R U R' U' F'" data-name="頂面十字 (Hexagon)">
+                      <h5>頂面十字 (Hexagon)</h5>
+                      <code>F R U R' U' F'</code>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="alg-category">
+                  <h4>頂層排列 (PLL - Permutation of Last Layer)</h4>
+                  <div class="alg-grid">
+                    <button class="alg-card-btn" data-alg="R U R' U' R' F R2 U' R' U' R U R' F'" data-name="T 排列 (T-Perm)">
+                      <h5>T 排列 (T-Perm)</h5>
+                      <code>R U R' U' R' F R2 U' R' U' R U R' F'</code>
+                    </button>
+                    <button class="alg-card-btn" data-alg="M2 U M2 U2 M2 U M2" data-name="H 排列 (H-Perm)">
+                      <h5>H 排列 (H-Perm)</h5>
+                      <code>M2 U M2 U2 M2 U M2</code>
+                    </button>
+                    <button class="alg-card-btn" data-alg="M2 U M U2 M' U M2" data-name="U 排列 (Ua-Perm)">
+                      <h5>U 排列 (Ua-Perm)</h5>
+                      <code>M2 U M U2 M' U M2</code>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right side: Mini interactive viewer -->
+              <div class="alg-viewer-panel">
+                <div class="viewer-title">
+                  <h4 id="alg-viewer-title-text">性感右手法 (Sexy Move)</h4>
+                  <span class="badge" id="alg-viewer-moves-text">公式: R U R' U'</span>
+                </div>
+                
+                <div class="alg-mini-canvas-container">
+                  <div id="canvas-container-alg" class="webgl-canvas-container"></div>
+                </div>
+
+                <div class="viewer-actions">
+                  <button class="action-btn primary-glow" id="btn-alg-play">
+                    <i class="fa-solid fa-play"></i> 播放公式
+                  </button>
+                  <button class="action-btn secondary-btn" id="btn-alg-reset">
+                    <i class="fa-solid fa-rotate-left"></i> 重置方塊
+                  </button>
+                  <button class="action-btn border-glow-btn" id="btn-alg-apply-play">
+                    <i class="fa-solid fa-reply-all"></i> 套用到主遊玩區
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="cube-logic.js"></script>
+  <script src="cube-renderer.js"></script>
+  <script src="tutorial.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
